@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Progress — EduLearn Institute</title>
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+  <script defer src="/assets/js/layout.js"></script>
+  <meta name="description" content="Track your course progress at EduLearn." />
+</head>
+<body>
+  <main class="container" style="padding-top: 24px;">
+    <h1>Your Learning Progress</h1>
+    <p class="muted">Enter your email to load your enrollments and track module completion.</p>
+    <div class="spacer"></div>
+    <form id="progressEmail" class="form-row cols-2" style="align-items:end;">
+      <div class="field">
+        <label for="pEmail">Email</label>
+        <input id="pEmail" type="email" placeholder="you@example.com" required />
+      </div>
+      <div class="actions">
+        <button class="btn" type="submit">Load</button>
+      </div>
+    </form>
+    <div class="spacer"></div>
+
+    <section id="progressContainer" class="grid progress-cols"></section>
+  </main>
+
+  <script>
+    (function() {
+      const progressKey = (email, course) => `progress:${(email||'').trim().toLowerCase()}:${course}`;
+      const enrollKey = (email) => `enrollments:${(email||'').trim().toLowerCase()}`;
+
+      const courseToModules = {
+        'Full-Stack Web Development': [
+          'Web Fundamentals', 'JavaScript Essentials', 'React Basics', 'Server-Side', 'Databases', 'Deployment'
+        ],
+        'Data Science Foundations': [
+          'Python Setup', 'Statistics', 'Data Wrangling', 'Visualization', 'Intro to ML'
+        ],
+        'UI/UX Design Essentials': [
+          'Design Foundations', 'User Research', 'Wireframing', 'Prototyping', 'Accessibility', 'Portfolio Project'
+        ],
+        'Cloud and DevOps': [
+          'Foundations', 'CI/CD Pipelines', 'Containers', 'Orchestration', 'Observability', 'Cloud Project'
+        ],
+        'Mobile App Development': [
+          'Mobile Foundations', 'UI Components', 'State & Data', 'Device APIs', 'Testing & Release'
+        ],
+        'Cybersecurity Basics': [
+          'Security Fundamentals', 'Network Security', 'App Security', 'Identity & Access', 'Monitoring & Response', 'Compliance'
+        ]
+      };
+
+      const container = document.getElementById('progressContainer');
+      const form = document.getElementById('progressEmail');
+      const emailInput = document.getElementById('pEmail');
+
+      function loadEnrollments(email) {
+        try { return JSON.parse(localStorage.getItem(enrollKey(email)) || '[]'); } catch { return []; }
+      }
+      function loadProgress(email, course) {
+        try { return JSON.parse(localStorage.getItem(progressKey(email, course)) || '[]'); } catch { return []; }
+      }
+      function saveProgress(email, course, arr) {
+        localStorage.setItem(progressKey(email, course), JSON.stringify(arr));
+      }
+
+      function render(email) {
+        container.innerHTML = '';
+        const allCourses = Object.keys(courseToModules);
+        const enrolled = new Set(loadEnrollments(email));
+        allCourses.forEach((course, idx) => {
+          const modules = courseToModules[course] || [];
+          const completed = new Set(loadProgress(email, course));
+          const card = document.createElement('article');
+          card.className = 'card';
+          const doneCount = Array.from(completed).length;
+          const total = modules.length || 1;
+          const pct = Math.round((doneCount / total) * 100);
+          card.innerHTML = `
+            <div class="course-head">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span class="course-id">${idx + 1}</span>
+                <h2 style="margin:0;">${course}</h2>
+              </div>
+              <span class="status ${enrolled.has(course) ? 'enrolled' : 'not-enrolled'}">${enrolled.has(course) ? 'Enrolled' : 'Not enrolled'}</span>
+            </div>
+            <div class="progress-bar" aria-label="Progress"><span style="width:${pct}%;"></span></div>
+            <div class="muted" style="margin-top:6px;">${doneCount}/${total} modules completed (${pct}%)</div>
+            <div class="spacer"></div>
+          `;
+          const ul = document.createElement('ul');
+          ul.className = 'checklist';
+          modules.forEach((m, idx) => {
+            const id = `${course}-${idx}`;
+            const li = document.createElement('li');
+            li.innerHTML = `
+              <input id="${id}" type="checkbox" ${completed.has(m) ? 'checked' : ''} />
+              <label for="${id}">${m}</label>
+            `;
+            const cb = li.querySelector('input');
+            cb.addEventListener('change', () => {
+              if (cb.checked) { completed.add(m); } else { completed.delete(m); }
+              saveProgress(email, course, Array.from(completed));
+              const newDone = completed.size;
+              const newPct = Math.round((newDone / total) * 100);
+              card.querySelector('.progress-bar > span').style.width = newPct + '%';
+              card.querySelector('.muted').textContent = `${newDone}/${total} modules completed (${newPct}%)`;
+            });
+            ul.appendChild(li);
+          });
+          card.appendChild(ul);
+          container.appendChild(card);
+        });
+      }
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!emailInput.reportValidity()) return;
+        render(emailInput.value);
+      });
+    })();
+  </script>
+</body>
+</html>
+
+

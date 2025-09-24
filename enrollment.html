@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Enrollment — EduLearn Institute</title>
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+  <script defer src="/assets/js/layout.js"></script>
+  <meta name="description" content="Enroll in your preferred course at EduLearn Institute." />
+</head>
+<body>
+  <main class="container" style="padding-top: 24px;">
+    <h1>Enrollment</h1>
+    <p class="muted">Fill the form to sign up for a course.</p>
+    <div class="spacer"></div>
+    <form id="enrollForm" novalidate>
+      <div class="form-row cols-2">
+        <div class="field">
+          <label for="name">Full Name</label>
+          <input id="name" name="name" type="text" placeholder="Jane Doe" required />
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" placeholder="jane@example.com" required />
+        </div>
+      </div>
+      <div class="spacer"></div>
+      <div class="form-row">
+        <div class="field">
+          <label for="course">Select Course</label>
+          <select id="course" name="course" required>
+            <option value="">Choose...</option>
+            <option>Full-Stack Web Development</option>
+            <option>Data Science Foundations</option>
+            <option>UI/UX Design Essentials</option>
+            <option>Cloud and DevOps</option>
+            <option>Mobile App Development</option>
+            <option>Cybersecurity Basics</option>
+          </select>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn" type="submit">Submit Enrollment</button>
+      </div>
+    </form>
+    <div id="enrollMsg" class="spacer" aria-live="polite"></div>
+    <section id="yourEnrollments" style="margin-top: 8px;">
+      <div class="card">
+        <h2 style="margin-top:0;">Your Enrollments</h2>
+        <p class="muted" id="enrollHint">Enter your email to view your enrolled courses.</p>
+        <ul class="list" id="enrollList" style="display:none;"></ul>
+      </div>
+    </section>
+  </main>
+  <script>
+    (function() {
+      const form = document.getElementById('enrollForm');
+      const msg = document.getElementById('enrollMsg');
+      const emailInput = document.getElementById('email');
+      const listEl = document.getElementById('enrollList');
+      const hintEl = document.getElementById('enrollHint');
+
+      function getKey(email) { return `enrollments:${(email || '').trim().toLowerCase()}`; }
+      function loadEnrollments(email) {
+        if (!email) return [];
+        try { return JSON.parse(localStorage.getItem(getKey(email)) || '[]'); } catch { return []; }
+      }
+      function saveEnrollments(email, courses) {
+        localStorage.setItem(getKey(email), JSON.stringify(courses));
+      }
+      function renderEnrollments(email) {
+        const courses = loadEnrollments(email);
+        listEl.innerHTML = '';
+        if (!email) {
+          listEl.style.display = 'none';
+          hintEl.textContent = 'Enter your email to view your enrolled courses.';
+          return;
+        }
+        if (courses.length === 0) {
+          listEl.style.display = 'none';
+          hintEl.textContent = 'No enrollments found yet for this email.';
+        } else {
+          hintEl.textContent = '';
+          listEl.style.display = '';
+          courses.forEach(c => {
+            const li = document.createElement('li');
+            li.textContent = c;
+            listEl.appendChild(li);
+          });
+        }
+      }
+
+      emailInput.addEventListener('input', () => renderEnrollments(emailInput.value));
+      renderEnrollments(emailInput.value);
+
+      form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        if (!form.reportValidity()) return;
+        const data = Object.fromEntries(new FormData(form).entries());
+        const current = loadEnrollments(data.email);
+        if (!current.includes(data.course)) current.push(data.course);
+        saveEnrollments(data.email, current);
+        msg.textContent = `Thanks, ${data.name}! You are enrolled in "${data.course}".`;
+        renderEnrollments(data.email);
+        form.course.value = '';
+      });
+    })();
+  </script>
+</body>
+</html>
+
+

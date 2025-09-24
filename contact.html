@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Contact — EduLearn Institute</title>
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+  <script defer src="/assets/js/layout.js"></script>
+  <meta name="description" content="Contact EduLearn Institute for inquiries and support." />
+</head>
+<body>
+  <main class="container" style="padding-top: 24px;">
+    <h1>Contact Us</h1>
+    <p class="muted">We'd love to hear from you.</p>
+    <div class="spacer"></div>
+    <div class="grid cols-2">
+      <div class="card">
+        <h2>Contact Information</h2>
+        <p>Email: support@edulearn.example</p>
+        <p>Phone: +1 (555) 010-1234</p>
+        <p>Location: 123 Learning Ave, Knowledge City</p>
+        <div class="spacer"></div>
+        <div class="map">Map Placeholder</div>
+      </div>
+      <div class="card">
+        <h2>Send a Message</h2>
+        <form id="contactForm" novalidate>
+          <div class="form-row cols-2">
+            <div class="field">
+              <label for="cname">Name</label>
+              <input id="cname" name="name" required />
+            </div>
+            <div class="field">
+              <label for="cemail">Email</label>
+              <input id="cemail" name="email" type="email" required />
+            </div>
+          </div>
+          <div class="spacer"></div>
+          <div class="form-row cols-2">
+            <div class="field">
+              <label for="csubject">Subject</label>
+              <input id="csubject" name="subject" required />
+            </div>
+            <div class="field">
+              <label for="ctype">Topic</label>
+              <select id="ctype" name="type" required>
+                <option value="">Choose...</option>
+                <option>Admissions</option>
+                <option>Payments</option>
+                <option>Technical Support</option>
+                <option>Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="spacer"></div>
+          <div class="field">
+            <label for="cmsg">Message</label>
+            <textarea id="cmsg" name="message" rows="5" required></textarea>
+          </div>
+          <div class="actions">
+            <button class="btn" type="submit">Send</button>
+          </div>
+        </form>
+        <div id="contactMsg" class="spacer" aria-live="polite"></div>
+      </div>
+    </div>
+  </main>
+  <script>
+    (function() {
+      const form = document.getElementById('contactForm');
+      const msg = document.getElementById('contactMsg');
+      form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        if (!form.reportValidity()) return;
+        const data = Object.fromEntries(new FormData(form).entries());
+        msg.textContent = `Thanks, ${data.name}! We\'ll get back to you at ${data.email}.`;
+        form.reset();
+      });
+    })();
+  </script>
+</body>
+</html>
+
+
